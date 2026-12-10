@@ -4,6 +4,7 @@
 
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
+#import <objc/message.h>
 #import <QuartzCore/QuartzCore.h>
 
 static NSString *const kF120Domain = @"cn.zqbb.fix120hz";
@@ -53,7 +54,7 @@ static void F120Apply90(void) {
     if (!CADisplay) return;
     SEL sel = NSSelectorFromString(@"mainDisplay");
     if (![CADisplay respondsToSelector:sel]) return;
-    id main = [CADisplay performSelector:sel];
+    id main = ((id (*)(id, SEL))objc_msgSend)(CADisplay, sel);
     if (!main) return;
     SEL setSel = @selector(setPreferredFrameRateRange:);
     if (![main respondsToSelector:setSel]) return;
