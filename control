@@ -1,0 +1,8 @@
+Package: cn.zqbb.fix120hz90
+Name: fix120Hz Add 90
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: 给 fix120hz 的「优选帧率」增加 90Hz 选项并真正生效
+Maintainer: patch
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 15.0)
