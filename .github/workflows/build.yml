@@ -1,0 +1,47 @@
+name: Build fix120hz90
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    env:
+      THEOS: /Users/runner/theos
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Theos
+        run: |
+          brew install ldid dpkg
+          git clone --recursive https://github.com/theos/theos.git "$THEOS"
+      - name: Build
+        run: |
+          export PATH="/usr/local/bin:$PATH"
+          make clean
+          set +e
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless > build.log 2>&1
+          ec=$?
+          tail -n 120 build.log
+          exit $ec
+      - name: Save build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+      - name: Verify
+        run: |
+          set -euo pipefail
+          DYLIB="$(find .theos/obj -name fix120hz90.dylib -type f | head -n 1)"
+          test -n "$DYLIB"
+          lipo -info "$DYLIB"
+          codesign --verify --verbose=4 "$DYLIB" || true
+          dpkg-deb --info packages/*.deb
+          dpkg-deb --contents packages/*.deb
+      - name: Upload deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: fix120hz90-1.0.0
+          path: packages/*.deb
+          if-no-files-found: error
