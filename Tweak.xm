@@ -53,7 +53,7 @@ static void F120Apply90(void) {
     if (!CADisplay) return;
     SEL sel = NSSelectorFromString(@"mainDisplay");
     if (![CADisplay respondsToSelector:sel]) return;
-    id main = ((id (*)(id, SEL))objc_msgSend)(CADisplay, sel);
+    id main = [CADisplay performSelector:sel];
     if (!main) return;
     SEL setSel = @selector(setPreferredFrameRateRange:);
     if (![main respondsToSelector:setSel]) return;
