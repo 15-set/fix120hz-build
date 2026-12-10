@@ -1,0 +1,31 @@
+name: Inspect binaries
+
+on: [workflow_dispatch]
+
+jobs:
+  insp:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dump ObjC metadata and disassembly
+        run: |
+          mkdir -p out
+          for f in hello120hz 0hello120hz.dylib; do
+            : > "out/$f.txt"
+            echo "===== FILE $f =====" >> "out/$f.txt"
+            file "$f" >> "out/$f.txt"
+            lipo -info "$f" >> "out/$f.txt"
+            echo "----- nm -m -----" >> "out/$f.txt"
+            nm -m "$f" >> "out/$f.txt" 2>&1
+            echo "----- otool -ov (ObjC) -----" >> "out/$f.txt"
+            otool -ov "$f" >> "out/$f.txt" 2>&1
+            echo "----- otool -L -----" >> "out/$f.txt"
+            otool -L "$f" >> "out/$f.txt" 2>&1
+            echo "----- disasm filtered -----" >> "out/$f.txt"
+            otool -tV "$f" 2>/dev/null | grep -iE "frame|refresh|prefer|rate|hz|specifier|valid|title|list|Preference|setPreferred|FrameRate|hardware" >> "out/$f.txt" 2>&1 || true
+          done
+      - name: Upload inspect output
+        uses: actions/upload-artifact@v4
+        with:
+          name: inspect
+          path: out
