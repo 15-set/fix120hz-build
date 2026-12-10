@@ -1,0 +1,27 @@
+name: Inspect binaries (full)
+
+on: [workflow_dispatch]
+
+jobs:
+  insp:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Full dump
+        run: |
+          mkdir -p out
+          for f in hello120hz 0hello120hz.dylib; do
+            : > "out/$f.disasm.txt"
+            otool -tV "$f" >> "out/$f.disasm.txt" 2>&1
+            : > "out/$f.strings.txt"
+            strings -a "$f" >> "out/$f.strings.txt" 2>&1
+            : > "out/$f.cfstr.txt"
+            otool -v -s __DATA __cfstring "$f" >> "out/$f.cfstr.txt" 2>&1 || \
+            otool -v -s __DATA_CONST __cfstring "$f" >> "out/$f.cfstr.txt" 2>&1 || true
+          done
+          ls -l out
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: inspect-full
+          path: out
